@@ -94,6 +94,8 @@
   <project path="vendor/qcom/opensource/libqspa" name="android_vendor_qcom_opensource_libqspa" remote="lineage-24" clone-depth="1" />
 
   <!-- 4. YAAP vendor & OnePlus hardware HALs & device trees (YAAP 17 adapted, de-LineageOS) -->
+  <remove-project name="device_lineage_sepolicy" />
+  <project path="device/lineage/sepolicy" name="device_lineage_sepolicy" remote="yaap-ktm" revision="seventeen" clone-depth="1" />
   <remove-project name="vendor_yaap" />
   <project path="vendor/yaap" name="vendor_yaap" remote="yaap-ktm" revision="seventeen" clone-depth="1" />
   <project path="hardware/oplus" name="hardware_oplus" remote="yaap-ktm" revision="seventeen" clone-depth="1" />
