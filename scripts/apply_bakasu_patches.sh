@@ -25,6 +25,10 @@ rm -rf KernelSU/.git
 cp -v "$PATCH_TMP/susfs4ksu/kernel_patches/fs/"* ./fs/
 cp -v "$PATCH_TMP/susfs4ksu/kernel_patches/include/linux/"* ./include/linux/
 patch -p1 --batch --forward --fuzz=3 < "$PATCH_TMP/susfs4ksu/kernel_patches/50_add_susfs_in_gki-android15-6.6.patch"
+# Fix missing SUSFS_LOGI_RL/SUSFS_LOGE_RL stubs when CONFIG_KSU_SUSFS_ENABLE_LOG is disabled
+if ! grep -q '#define SUSFS_LOGI_RL(fmt, \.\.\.)$' fs/susfs.c; then
+  sed -i '/^#else$/,/^#endif$/ s/^#define SUSFS_LOGE(fmt, \.\.\.)[[:space:]]*$/#define SUSFS_LOGE(fmt, ...)\n#define SUSFS_LOGI_RL(fmt, ...)\n#define SUSFS_LOGE_RL(fmt, ...)/' fs/susfs.c
+fi
 
 # 3. Baseband Guard
 curl -fLSs "https://raw.githubusercontent.com/vc-teahouse/Baseband-guard/main/setup.sh" | bash
