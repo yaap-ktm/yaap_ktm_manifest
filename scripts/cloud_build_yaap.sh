@@ -58,9 +58,8 @@ mkdir -p .repo/local_manifests
 curl -fsSL "$KTM_MANIFEST_URL" -o .repo/local_manifests/ktm.xml
 
 echo "=== [4/6] Syncing source tree ==="
-SYNC_JOBS="$(nproc)"
-if [ "$SYNC_JOBS" -gt 16 ]; then SYNC_JOBS=16; fi
-repo sync -c --no-clone-bundle --no-tags --force-sync -j"$SYNC_JOBS"
+# Avoid AOSP HTTP 429 RESOURCE_EXHAUSTED by capping sync concurrency to 8 with retries
+repo sync -c --no-clone-bundle --no-tags --force-sync -j8 --retry-fetches=5
 
 echo "=== [5/6] Configuring ccache, signing keys (if staged), & clean kernel identity ==="
 # Avoid 32-bit-only AOSP 17 protobuf_vendorcompat duplicate with lineage-24.0 hardware/lineage/compat
@@ -93,7 +92,7 @@ m yaap -j"$(nproc)" 2>&1 | tee "$WORK_DIR/build_${VARIANT}.log"
 echo "=== Verifying kernel .config LSM / BakaSU / SuSFS / NoMount / NTSync ==="
 KCFG="$WORK_DIR/out/target/product/ktm/obj/KERNEL_OBJ/.config"
 if [ -f "$KCFG" ]; then
-  grep -E '^(CONFIG_KSU|CONFIG_KSU_SUSFS|CONFIG_BBG|CONFIG_NOMOUNT|CONFIG_NTSYNC|CONFIG_LSM)=' "$KCFG" || true
+  grep -E '^(CONFIG_KSU|CONFIG_KSU_SUSFS|CONFIG_BBG|CONFIG_NOMOUNT|CONFIG_NTSYNC|CONFIG_AMNEZIAWG|CONFIG_LSM)=' "$KCFG" || true
 fi
 
 echo "=== Build outputs ==="
