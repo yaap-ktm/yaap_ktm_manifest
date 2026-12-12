@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Cloud build bootstrap script for Ubuntu 24.04 LTS (AWS EC2 Spot)
+# Usage:
+#   bash cloud_build_yaap.sh [userdebug|user] [workspace_dir]
+set -euo pipefail
+
+VARIANT="${1:-userdebug}"
+WORK_DIR="${2:-$HOME/yaap}"
+KTM_MANIFEST_URL="${KTM_MANIFEST_URL:-https://raw.githubusercontent.com/meanlint/yaap_ktm_manifest/seventeen/ktm.xml}"
+
+echo "=== [1/6] Mounting instance NVMe store (if present) ==="
+# Auto-detect unmounted ephemeral NVMe (e.g. on c6id / m5ad / c5d instances)
+NVME_DEV=$(lsblk -dpno NAME,TYPE,MOUNTPOINT | awk '$2=="disk" && $3=="" && $1 ~ /nvme/ {print $1}' | while read -r d; do
+  if ! lsblk -no MOUNTPOINT "$d" | grep -q '/'; then
+    echo "$d"
+    break
+  fi
+done)
+
+if [ -n "${NVME_DEV:-}" ] && [ ! -d "$WORK_DIR/.repo" ]; then
+  echo "Found unmounted NVMe disk: $NVME_DEV -> formatting ext4 and mounting to $WORK_DIR"
+  sudo mkfs.ext4 -F -m 0 -O ^has_journal "$NVME_DEV"
+  sudo mkdir -p "$WORK_DIR"
+  sudo mount -o noatime,nodiratime "$NVME_DEV" "$WORK_DIR"
+  sudo chown -R "$(id -u):$(id -g)" "$WORK_DIR"
+else
+  mkdir -p "$WORK_DIR"
+fi
+
+df -h "$WORK_DIR"
+
+echo "=== [2/6] Installing Ubuntu 24.04 AOSP/YAAP build dependencies ==="
+sudo apt-get update
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+  bc bison build-essential ccache curl flex g++-multilib gcc-multilib git git-lfs \
+  gnupg gperf imagemagick lib32ncurses-dev lib32readline-dev lib32z1-dev \
+  libelf-dev liblz4-tool libncurses6 libncurses-dev libsdl1.2-dev libssl-dev \
+  libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools tmux xsltproc \
+  zip zlib1g-dev python3 python-is-python3
+
+git lfs install
+mkdir -p "$HOME/bin"
+if [ ! -x "$HOME/bin/repo" ]; then
+  curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o "$HOME/bin/repo"
+  chmod a+x "$HOME/bin/repo"
+fi
+export PATH="$HOME/bin:$PATH"
+
+git config --global user.name "meanlint"
+git config --global user.email "meanlint@users.noreply.github.com"
+git config --global color.ui false
+
+echo "=== [3/6] Initializing YAAP 17 manifest (with --git-lfs) ==="
+cd "$WORK_DIR"
+repo init -u https://github.com/yaap/manifest.git -b seventeen --git-lfs --depth=1
+
+mkdir -p .repo/local_manifests
+curl -fsSL "$KTM_MANIFEST_URL" -o .repo/local_manifests/ktm.xml
+
+echo "=== [4/6] Syncing source tree ==="
+SYNC_JOBS="$(nproc)"
+if [ "$SYNC_JOBS" -gt 16 ]; then SYNC_JOBS=16; fi
+repo sync -c --no-clone-bundle --no-tags --force-sync -j"$SYNC_JOBS"
+
+echo "=== [5/6] Configuring ccache & clean kernel build identity ==="
+export USE_CCACHE=1
+export CCACHE_EXEC=/usr/bin/ccache
+export CCACHE_DIR="$WORK_DIR/.ccache"
+ccache -M 50G || true
+export TARGET_BUILD_GAPPS=true
+export KBUILD_BUILD_USER="build-user"
+export KBUILD_BUILD_HOST="build-host"
+
+echo "=== [6/6] Starting build: yaap_ktm-${VARIANT} ==="
+set +u
+source build/envsetup.sh
+lunch "yaap_ktm-${VARIANT}"
+set -u
+
+m yaap -j"$(nproc)" 2>&1 | tee "$WORK_DIR/build_${VARIANT}.log"
+
+echo "=== Verifying kernel .config LSM / BakaSU / SuSFS / NoMount / NTSync ==="
+KCFG="$WORK_DIR/out/target/product/ktm/obj/KERNEL_OBJ/.config"
+if [ -f "$KCFG" ]; then
+  grep -E '^(CONFIG_KSU|CONFIG_KSU_SUSFS|CONFIG_BBG|CONFIG_NOMOUNT|CONFIG_NTSYNC|CONFIG_LSM)=' "$KCFG" || true
+fi
+
+echo "=== Build outputs ==="
+ls -lh "$WORK_DIR"/out/target/product/ktm/YAAP-*.zip \
+       "$WORK_DIR"/out/target/product/ktm/{boot,init_boot,vendor_boot,dtbo,recovery}.img 2>/dev/null || true

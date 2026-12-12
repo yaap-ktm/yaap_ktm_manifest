@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <!-- Remotes (note: remote "lineage" is already defined in YAAP snippets/lineage.xml at lineage-22.2) -->
+  <remote name="lineage-24" fetch="https://github.com/LineageOS" revision="refs/heads/lineage-24.0" />
+  <remote name="themuppets" fetch="https://github.com/TheMuppets" revision="refs/heads/lineage-24.0" />
+  <remote name="meanlint" fetch="https://github.com/meanlint" />
+
+  <!-- 1. Upgrade qcom-caf/common & thermal to LineageOS 24.0 for UM_6_6_FAMILY (sm8750 / sun) -->
+  <remove-project name="hardware_qcom-caf_common" />
+  <project path="hardware/qcom-caf/common" name="android_hardware_qcom-caf_common" remote="lineage-24" clone-depth="1">
+    <linkfile src="os_pickup_aosp.mk" dest="hardware/qcom/Android.mk" />
+    <linkfile src="os_pickup_sepolicy_vndr.mk" dest="device/qcom/sepolicy_vndr/SEPolicy.mk" />
+    <linkfile src="os_pickup_qssi.bp" dest="hardware/qcom-caf/sm8650/Android.bp" />
+    <linkfile src="os_pickup_audio-ar.mk" dest="hardware/qcom-caf/sm8650/audio/Android.mk" />
+    <linkfile src="os_pickup.mk" dest="hardware/qcom-caf/sm8650/Android.mk" />
+    <linkfile src="os_pickup_qssi.bp" dest="hardware/qcom-caf/sm8750/Android.bp" />
+  </project>
+
+  <remove-project name="hardware_qcom-caf_thermal" />
+  <project path="hardware/qcom-caf/thermal" name="android_hardware_qcom_thermal" remote="lineage-24" clone-depth="1" />
+
+  <!-- 2. Upgrade YAAP's lineage-22.x QCOM repos to lineage-24.0 for SM8750 / Android 17 alignment -->
+  <remove-project name="android_device_qcom_sepolicy" />
+  <project path="device/qcom/sepolicy" name="android_device_qcom_sepolicy" remote="lineage-24" clone-depth="1" />
+
+  <remove-project name="android_hardware_qcom_bootctrl" />
+  <project path="hardware/qcom-caf/bootctrl" name="android_hardware_qcom_bootctrl" remote="lineage-24" revision="lineage-24.0-caf" clone-depth="1" />
+
+  <remove-project name="android_vendor_qcom_opensource_audio-hal_st-hal-ar" />
+  <project path="vendor/qcom/opensource/audio-hal/st-hal-ar" name="android_vendor_qcom_opensource_audio-hal_st-hal-ar" remote="lineage-24" clone-depth="1" />
+
+  <remove-project name="android_vendor_qcom_opensource_display-commonsys-intf" />
+  <project path="vendor/qcom/opensource/commonsys-intf/display" name="android_vendor_qcom_opensource_display-commonsys-intf" remote="lineage-24" clone-depth="1" />
+
+  <remove-project name="android_vendor_qcom_opensource_display-commonsys" />
+  <project path="vendor/qcom/opensource/commonsys/display" name="android_vendor_qcom_opensource_display-commonsys" remote="lineage-24" clone-depth="1" />
+
+  <remove-project name="android_vendor_qcom_opensource_display" />
+  <project path="vendor/qcom/opensource/display" name="android_vendor_qcom_opensource_display" remote="lineage-24" clone-depth="1" />
+
+  <remove-project name="android_vendor_qcom_opensource_core-utils-sys" />
+  <project path="vendor/qcom/opensource/core-utils-sys" name="android_vendor_qcom_opensource_core-utils-sys" remote="lineage-24" clone-depth="1" />
+
+  <remove-project name="android_vendor_qcom_opensource_core-utils-vendor" />
+  <project path="vendor/qcom/opensource/core-utils-vendor" name="android_vendor_qcom_opensource_core-utils-vendor" remote="lineage-24" clone-depth="1" />
+
+  <remove-project name="android_vendor_qcom_opensource_healthd-ext" />
+  <project path="vendor/qcom/opensource/healthd-ext" name="android_vendor_qcom_opensource_healthd-ext" remote="lineage-24" clone-depth="1" />
+
+  <remove-project name="android_vendor_qcom_opensource_thermal-engine" />
+  <project path="vendor/qcom/opensource/thermal-engine" name="android_vendor_qcom_opensource_thermal-engine" remote="lineage-24" clone-depth="1" />
+
+  <!-- 3. Add SM8750 SEPolicy, QCOM-CAF HALs, libqspa, and Audio commonsys missing from YAAP -->
+  <project path="device/qcom/sepolicy_vndr/sm8750" name="android_device_qcom_sepolicy_vndr" remote="lineage-24" revision="lineage-24.0-caf-sm8750" clone-depth="1" />
+  <project path="hardware/qcom-caf/sm8750/audio/agm" name="android_vendor_qcom_opensource_agm" remote="lineage-24" revision="lineage-24.0-caf-sm8750" clone-depth="1" />
+  <project path="hardware/qcom-caf/sm8750/audio/graphservices" name="android_vendor_qcom_opensource_audioreach-graphservices" remote="lineage-24" revision="lineage-24.0-caf-sm8750" clone-depth="1" />
+  <project path="hardware/qcom-caf/sm8750/audio/pal" name="android_vendor_qcom_opensource_arpal-lx" remote="lineage-24" revision="lineage-24.0-caf-sm8750" clone-depth="1" />
+  <project path="hardware/qcom-caf/sm8750/audio/primary-hal" name="android_hardware_qcom_audio-ar" remote="lineage-24" revision="lineage-24.0-caf-sm8750" clone-depth="1" />
+  <project path="hardware/qcom-caf/sm8750/data-ipa-cfg-mgr" name="android_vendor_qcom_opensource_data-ipa-cfg-mgr" remote="lineage-24" revision="lineage-24.0-caf-sm8750" clone-depth="1" />
+  <project path="hardware/qcom-caf/sm8750/dataipa" name="android_vendor_qcom_opensource_dataipa" remote="lineage-24" revision="lineage-24.0-caf-sm8750" clone-depth="1" />
+  <project path="hardware/qcom-caf/sm8750/display/core" name="android_vendor_qcom_opensource_display-core" remote="lineage-24" revision="lineage-24.0-caf-sm8750" clone-depth="1" />
+  <project path="hardware/qcom-caf/sm8750/display/hal" name="android_hardware_qcom_display" remote="lineage-24" revision="lineage-24.0-caf-sm8750" clone-depth="1" />
+  <project path="hardware/qcom-caf/sm8750/display/intf" name="android_vendor_qcom_opensource_display-intf" remote="lineage-24" revision="lineage-24.0-caf-sm8750" clone-depth="1" />
+  <project path="vendor/qcom/opensource/commonsys-intf/audio" name="android_vendor_qcom_opensource_audio-commonsys-intf" remote="lineage-24" clone-depth="1" />
+  <project path="vendor/qcom/opensource/commonsys/audio" name="android_vendor_qcom_opensource_audio" remote="lineage-24" clone-depth="1" />
+  <project path="vendor/qcom/opensource/libqspa" name="android_vendor_qcom_opensource_libqspa" remote="lineage-24" clone-depth="1" />
+
+  <!-- 4. OnePlus hardware HALs & device trees (YAAP 17 adapted) -->
+  <project path="hardware/oplus" name="hardware_oplus" remote="meanlint" revision="seventeen" clone-depth="1" />
+  <project path="device/oneplus/ktm" name="device_oneplus_ktm" remote="meanlint" revision="seventeen" />
+  <project path="device/oneplus/sm8750-common" name="device_oneplus_sm8750-common" remote="meanlint" revision="seventeen" />
+
+  <!-- 5. Proprietary vendor blobs (official TheMuppets) -->
+  <project path="vendor/oneplus/ktm" name="proprietary_vendor_oneplus_ktm" remote="themuppets" clone-depth="1" />
+  <project path="vendor/oneplus/sm8750-common" name="proprietary_vendor_oneplus_sm8750-common" remote="themuppets" clone-depth="1" />
+
+  <!-- 6. Pre-patched inline BakaSU + SuSFS + NoMount + BBG + NTSync + Droidspaces kernel -->
+  <project path="kernel/oneplus/sm8750" name="kernel_oneplus_sm8750" remote="meanlint" revision="seventeen-bakasu" clone-depth="1" />
+  <project path="kernel/oneplus/sm8750-devicetrees" name="android_kernel_oneplus_sm8750-devicetrees" remote="lineage-24" clone-depth="1" />
+  <project path="kernel/oneplus/sm8750-modules" name="android_kernel_oneplus_sm8750-modules" remote="lineage-24" clone-depth="1" />
+</manifest>
