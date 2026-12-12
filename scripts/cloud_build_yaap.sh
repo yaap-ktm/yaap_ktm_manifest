@@ -63,6 +63,11 @@ if [ "$SYNC_JOBS" -gt 16 ]; then SYNC_JOBS=16; fi
 repo sync -c --no-clone-bundle --no-tags --force-sync -j"$SYNC_JOBS"
 
 echo "=== [5/6] Configuring ccache, signing keys (if staged), & clean kernel identity ==="
+# Avoid 32-bit-only AOSP 17 protobuf_vendorcompat duplicate with lineage-24.0 hardware/lineage/compat
+if [ -f "$WORK_DIR/prebuilts/misc/protobuf_vendorcompat/Android.bp" ]; then
+  mv "$WORK_DIR/prebuilts/misc/protobuf_vendorcompat/Android.bp" \
+     "$WORK_DIR/prebuilts/misc/protobuf_vendorcompat/Android.bp.disabled"
+fi
 if [ -d "/dev/shm/android-certs" ] && [ -f "/dev/shm/android-certs/releasekey.pk8" ]; then
   echo "Staging release-keys from /dev/shm/android-certs -> vendor/yaap/signing/keys/"
   mkdir -p "$WORK_DIR/vendor/yaap/signing/keys"
