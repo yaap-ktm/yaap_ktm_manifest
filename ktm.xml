@@ -65,7 +65,9 @@
   <project path="vendor/qcom/opensource/commonsys/audio" name="android_vendor_qcom_opensource_audio" remote="lineage-24" clone-depth="1" />
   <project path="vendor/qcom/opensource/libqspa" name="android_vendor_qcom_opensource_libqspa" remote="lineage-24" clone-depth="1" />
 
-  <!-- 4. OnePlus hardware HALs & device trees (YAAP 17 adapted) -->
+  <!-- 4. YAAP vendor & OnePlus hardware HALs & device trees (YAAP 17 adapted, de-LineageOS) -->
+  <remove-project name="vendor_yaap" />
+  <project path="vendor/yaap" name="vendor_yaap" remote="yaap-ktm" revision="seventeen" clone-depth="1" />
   <project path="hardware/oplus" name="hardware_oplus" remote="yaap-ktm" revision="seventeen" clone-depth="1" />
   <project path="device/oneplus/ktm" name="device_oneplus_ktm" remote="yaap-ktm" revision="seventeen" />
   <project path="device/oneplus/sm8750-common" name="device_oneplus_sm8750-common" remote="yaap-ktm" revision="seventeen" />
