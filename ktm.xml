@@ -3,7 +3,7 @@
   <!-- Remotes (note: remote "lineage" is already defined in YAAP snippets/lineage.xml at lineage-22.2) -->
   <remote name="lineage-24" fetch="https://github.com/LineageOS" revision="refs/heads/lineage-24.0" />
   <remote name="themuppets" fetch="https://github.com/TheMuppets" revision="refs/heads/lineage-24.0" />
-  <remote name="meanlint" fetch="https://github.com/meanlint" />
+  <remote name="yaap-ktm" fetch="https://github.com/yaap-ktm" />
 
   <!-- 1. Upgrade qcom-caf/common & thermal to LineageOS 24.0 for UM_6_6_FAMILY (sm8750 / sun) -->
   <remove-project name="hardware_qcom-caf_common" />
@@ -66,16 +66,16 @@
   <project path="vendor/qcom/opensource/libqspa" name="android_vendor_qcom_opensource_libqspa" remote="lineage-24" clone-depth="1" />
 
   <!-- 4. OnePlus hardware HALs & device trees (YAAP 17 adapted) -->
-  <project path="hardware/oplus" name="hardware_oplus" remote="meanlint" revision="seventeen" clone-depth="1" />
-  <project path="device/oneplus/ktm" name="device_oneplus_ktm" remote="meanlint" revision="seventeen" />
-  <project path="device/oneplus/sm8750-common" name="device_oneplus_sm8750-common" remote="meanlint" revision="seventeen" />
+  <project path="hardware/oplus" name="hardware_oplus" remote="yaap-ktm" revision="seventeen" clone-depth="1" />
+  <project path="device/oneplus/ktm" name="device_oneplus_ktm" remote="yaap-ktm" revision="seventeen" />
+  <project path="device/oneplus/sm8750-common" name="device_oneplus_sm8750-common" remote="yaap-ktm" revision="seventeen" />
 
   <!-- 5. Proprietary vendor blobs (official TheMuppets) -->
   <project path="vendor/oneplus/ktm" name="proprietary_vendor_oneplus_ktm" remote="themuppets" clone-depth="1" />
   <project path="vendor/oneplus/sm8750-common" name="proprietary_vendor_oneplus_sm8750-common" remote="themuppets" clone-depth="1" />
 
   <!-- 6. Pre-patched inline BakaSU + SuSFS + NoMount + BBG + NTSync + Droidspaces kernel -->
-  <project path="kernel/oneplus/sm8750" name="kernel_oneplus_sm8750" remote="meanlint" revision="seventeen-bakasu" clone-depth="1" />
+  <project path="kernel/oneplus/sm8750" name="kernel_oneplus_sm8750" remote="yaap-ktm" revision="seventeen-bakasu" clone-depth="1" />
   <project path="kernel/oneplus/sm8750-devicetrees" name="android_kernel_oneplus_sm8750-devicetrees" remote="lineage-24" clone-depth="1" />
   <project path="kernel/oneplus/sm8750-modules" name="android_kernel_oneplus_sm8750-modules" remote="lineage-24" clone-depth="1" />
 </manifest>

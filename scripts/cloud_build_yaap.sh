@@ -6,7 +6,7 @@ set -euo pipefail
 
 VARIANT="${1:-userdebug}"
 WORK_DIR="${2:-$HOME/yaap}"
-KTM_MANIFEST_URL="${KTM_MANIFEST_URL:-https://raw.githubusercontent.com/meanlint/yaap_ktm_manifest/seventeen/ktm.xml}"
+KTM_MANIFEST_URL="${KTM_MANIFEST_URL:-https://raw.githubusercontent.com/yaap-ktm/yaap_ktm_manifest/seventeen/ktm.xml}"
 
 echo "=== [1/6] Mounting instance NVMe store (if present) ==="
 # Auto-detect unmounted ephemeral NVMe (e.g. on c6id / m5ad / c5d instances)

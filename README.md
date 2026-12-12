@@ -6,10 +6,10 @@ Local manifest, build automation scripts, and inline **BakaSU + SuSFS + NoMount 
 
 | Role | Repository | Branch |
 | :--- | :--- | :--- |
-| Device Tree (`ktm`) | [`meanlint/device_oneplus_ktm`](https://github.com/meanlint/device_oneplus_ktm) | `seventeen` |
-| Common Tree (`sm8750-common`) | [`meanlint/device_oneplus_sm8750-common`](https://github.com/meanlint/device_oneplus_sm8750-common) | `seventeen` |
-| OnePlus Hardware HAL | [`meanlint/hardware_oplus`](https://github.com/meanlint/hardware_oplus) | `seventeen` |
-| Pre-patched Inline Kernel | [`meanlint/kernel_oneplus_sm8750`](https://github.com/meanlint/kernel_oneplus_sm8750) | `seventeen-bakasu` |
+| Device Tree (`ktm`) | [`yaap-ktm/device_oneplus_ktm`](https://github.com/yaap-ktm/device_oneplus_ktm) | `seventeen` |
+| Common Tree (`sm8750-common`) | [`yaap-ktm/device_oneplus_sm8750-common`](https://github.com/yaap-ktm/device_oneplus_sm8750-common) | `seventeen` |
+| OnePlus Hardware HAL | [`yaap-ktm/hardware_oplus`](https://github.com/yaap-ktm/hardware_oplus) | `seventeen` |
+| Pre-patched Inline Kernel | [`yaap-ktm/kernel_oneplus_sm8750`](https://github.com/yaap-ktm/kernel_oneplus_sm8750) | `seventeen-bakasu` |
 | Proprietary Blobs | `TheMuppets/proprietary_vendor_oneplus_{ktm,sm8750-common}` | `lineage-24.0` |
 | Kernel DTBs & Modules | `LineageOS/android_kernel_oneplus_sm8750-{devicetrees,modules}` | `lineage-24.0` |
 
@@ -19,7 +19,7 @@ Local manifest, build automation scripts, and inline **BakaSU + SuSFS + NoMount 
 mkdir -p ~/yaap && cd ~/yaap
 repo init -u https://github.com/yaap/manifest.git -b seventeen --git-lfs --depth=1
 mkdir -p .repo/local_manifests
-curl -fsSL https://raw.githubusercontent.com/meanlint/yaap_ktm_manifest/seventeen/ktm.xml \
+curl -fsSL https://raw.githubusercontent.com/yaap-ktm/yaap_ktm_manifest/seventeen/ktm.xml \
   -o .repo/local_manifests/ktm.xml
 repo sync -c --no-clone-bundle --no-tags -j$(nproc)
 
