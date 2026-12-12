@@ -41,6 +41,9 @@
   <remove-project name="hardware_qcom-caf_thermal" />
   <project path="hardware/qcom-caf/thermal" name="android_hardware_qcom_thermal" remote="lineage-24" clone-depth="1" />
 
+  <!-- Remove unused YAAP sm8650 display HAL (conflicts with lineage-24.0 commonsys-intf/display composer3-V4) -->
+  <remove-project name="hardware_qcom-caf_sm8650_display" />
+
   <!-- 2. Upgrade YAAP's lineage-22.x QCOM repos to lineage-24.0 for SM8750 / Android 17 alignment -->
   <remove-project name="android_device_qcom_sepolicy" />
   <project path="device/qcom/sepolicy" name="android_device_qcom_sepolicy" remote="lineage-24" clone-depth="1" />
