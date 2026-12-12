@@ -11,7 +11,7 @@
 Every rebuild must synchronize **all three upstreams** before launching cloud compilation:
 1. **YAAP `seventeen` upstream**: Rebase `yaap-ktm/vendor_yaap` onto `yaap/vendor_yaap` (`seventeen`) and re-check `yaap/manifest` (`seventeen`) for any changed/added projects.
 2. **LineageOS `lineage-24.0` upstream**: Rebase `yaap-ktm/{device_oneplus_ktm,device_oneplus_sm8750-common,hardware_oplus,kernel_oneplus_sm8750}` onto upstream LineageOS `lineage-24.0` fixes.
-3. **Personal Kernel Builder (`meanlint/oneplus-ace6-ktm-bakasu-kernel` `main`)**: Pull the latest patch stack & Kconfig updates (e.g., `apply_susfs.sh` / new features) into `yaap-ktm/kernel_oneplus_sm8750` (`seventeen-bakasu`) and `bakasu.config`, then verify locally with YAAP's exact Clang (`Image` + `ktm` DTB + all 54 `sm8750-modules`) before spinning up AWS.
+3. **Personal Kernel Builder (`meanlint/oneplus-ace6-ktm-bakasu-kernel` `main`)**: Pull the latest patch stack & Kconfig updates into `yaap-ktm/kernel_oneplus_sm8750` (`seventeen-bakasu`) and `bakasu.config`, do a quick local `.rej` / Kconfig check, then compile directly on the 32-core cloud instance (skip slow local full kernel/module builds).
 
 ## v2 Planned Improvements (After v1 Boot Verification)
 
@@ -21,7 +21,7 @@ Every rebuild must synchronize **all three upstreams** before launching cloud co
   - **AmneziaWG**
   - **zstd 1.5.7**
   - **Performance tweaks**
-- Keep vendored in-tree `KernelSU/kernel/Kbuild` fix and `SUSFS_LOGI_RL`/`SUSFS_LOGE_RL` no-log stub fix intact, and run full local `clang-r584948` compile verification (`Image` + `dtbs` + all 54 external `.ko`).
+- Keep vendored in-tree `KernelSU/kernel/Kbuild` fix and `SUSFS_LOGI_RL`/`SUSFS_LOGE_RL` no-log stub fix intact, verify zero `.rej` conflicts locally, and build directly on cloud.
 
 ### 2. Port `USE_OPLUSTOUCH` to YAAP Native HIDL 1.0 Touch HAL (Option 1)
 - **Goal**: Restore High Touch Polling Rate (gaming mode), Glove Mode, and Touchscreen Gestures with native YAAP/YASP Settings integration and zero `org.lineageos.*` app footprint.
