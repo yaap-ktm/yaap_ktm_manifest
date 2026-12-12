@@ -90,9 +90,9 @@ PY
     aws ec2 describe-spot-price-history \
       --region "$REGION" \
       --instance-types "$INSTANCE_TYPE" \
-      --product-description "Linux/UNIX" \
-      --start-time "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-      --query 'SpotPrices[*].[AvailabilityZone,SpotPrice]' \
+      --product-descriptions "Linux/UNIX" \
+      --max-results 16 \
+      --query 'SpotPriceHistory[*].[AvailabilityZone,SpotPrice]' \
       --output table
 
     # Ensure keypair exists locally
