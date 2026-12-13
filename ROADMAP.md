@@ -42,6 +42,9 @@ Every rebuild must synchronize **all three upstreams** before launching cloud co
   - `OpenDeltaOverlayKtm` in `device_oneplus_ktm` (`support_ab_perf_mode=true`)
   - `yaap-ktm/ota-info` metadata repo initialized
   - `scripts/gen_ota_json.py` (verified `CrAU` payload offset) + `scripts/publish_ota_sf.sh` + `cloud_build_yaap.sh` auto-upload hook
+- [x] **Charging Display & Fast-Charge Lockout Fixes**:
+  - Set `TARGET_CHARGE_RATE_MULTIPLIER := 1000` in `device_oneplus_sm8750-common/BoardConfigCommon.mk` (fixes lockscreen "Slow charging" / 0.1A readout caused by OPLUS mA `battery/current_now`)
+  - Extracted stock ColorOS 16 `odm/bin/hw/ufcsd` (`52 KB`, pure AOSP shared libs) into `device_oneplus_ktm/prebuilt/odm/bin/hw/` (`cc_prebuilt_binary`) — eliminates 200s post-boot `CPA_REQ_LOCK` slow-charge lockout, prevents >50m UFCS 33W charger downgrade, and enables full UFCS fast charging
 - [x] **Matching BakaSU Manager Mirror (GPL-3.0)**: `scripts/publish_bakasu_manager_sf.sh` integrated into `publish_ota_sf.sh --with-bakasu` & `cloud_build_yaap.sh` — auto-resolves the exact BakaSU commit from `kernel_oneplus_sm8750`, downloads unmodified `arm64-v8a-release.apk` from upstream CI, bundles GPL-3.0 `LICENSE` + `README.txt` + `SHA256SUMS.txt` + `bakasu_release_note.txt`, and uploads to SourceForge `ktm/bakasu-manager/`
 - [ ] **Cloud Build Best Practice**: Use a fast cold-pool 32-vCPU Spot instance (e.g., `i7i.8xlarge`, 5th-gen Xeon, ~40–55% faster & far lower Spot reclaim rate than `m5`/`r5`), stage `/dev/shm/android-certs` + `/dev/shm/sf_key`, publish directly to SourceForge, shred RAM keys, and terminate EC2 + delete EBS volume immediately after completion.
 - [ ] **Post-v2 Verification**: Clean-flash v2, verify Play Integrity **3 greens (`BASIC + DEVICE + STRONG`)**, Hang Seng Bank (`com.hangseng.rbmobile`), Smooth Display 120/165Hz, Fossify Camera Chinese UI, and OpenDelta OTA check.
