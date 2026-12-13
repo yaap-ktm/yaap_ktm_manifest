@@ -129,11 +129,12 @@ if [ -n "$OTA_ZIP" ] && [ -f "/dev/shm/sf_key" ]; then
   mkdir -p "$PUB_TMP"
   curl -fsSL "https://raw.githubusercontent.com/yaap-ktm/yaap_ktm_manifest/seventeen/scripts/gen_ota_json.py" -o "$PUB_TMP/gen_ota_json.py"
   curl -fsSL "https://raw.githubusercontent.com/yaap-ktm/yaap_ktm_manifest/seventeen/scripts/publish_ota_sf.sh" -o "$PUB_TMP/publish_ota_sf.sh"
-  chmod +x "$PUB_TMP/gen_ota_json.py" "$PUB_TMP/publish_ota_sf.sh"
+  curl -fsSL "https://raw.githubusercontent.com/yaap-ktm/yaap_ktm_manifest/seventeen/scripts/publish_bakasu_manager_sf.sh" -o "$PUB_TMP/publish_bakasu_manager_sf.sh"
+  chmod +x "$PUB_TMP/gen_ota_json.py" "$PUB_TMP/publish_ota_sf.sh" "$PUB_TMP/publish_bakasu_manager_sf.sh"
   SF_USER="${SF_USER:-serwelia}" \
   SF_PROJECT="${SF_PROJECT:-yaap-ktm}" \
   SF_KEY="/dev/shm/sf_key" \
   OTA_OUT_DIR="$WORK_DIR/out/target/product/ktm/ota_meta" \
-    "$PUB_TMP/publish_ota_sf.sh" "$OTA_ZIP" --with-images
+    "$PUB_TMP/publish_ota_sf.sh" "$OTA_ZIP" --with-images --with-bakasu
   shred -u /dev/shm/sf_key 2>/dev/null || rm -f /dev/shm/sf_key
 fi
