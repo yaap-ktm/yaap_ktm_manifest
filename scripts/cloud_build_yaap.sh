@@ -98,3 +98,20 @@ fi
 echo "=== Build outputs ==="
 ls -lh "$WORK_DIR"/out/target/product/ktm/YAAP-*.zip \
        "$WORK_DIR"/out/target/product/ktm/{boot,init_boot,vendor_boot,dtbo,recovery}.img 2>/dev/null || true
+
+# Optional automatic OTA JSON generation & SourceForge FRS upload
+OTA_ZIP="$(ls -1t "$WORK_DIR"/out/target/product/ktm/YAAP-17-*.zip 2>/dev/null | head -n1 || true)"
+if [ -n "$OTA_ZIP" ] && [ -f "/dev/shm/sf_key" ]; then
+  echo "=== [OTA] Detected /dev/shm/sf_key — auto-publishing to SourceForge ==="
+  PUB_TMP="$WORK_DIR/.ota_scripts"
+  mkdir -p "$PUB_TMP"
+  curl -fsSL "https://raw.githubusercontent.com/yaap-ktm/yaap_ktm_manifest/seventeen/scripts/gen_ota_json.py" -o "$PUB_TMP/gen_ota_json.py"
+  curl -fsSL "https://raw.githubusercontent.com/yaap-ktm/yaap_ktm_manifest/seventeen/scripts/publish_ota_sf.sh" -o "$PUB_TMP/publish_ota_sf.sh"
+  chmod +x "$PUB_TMP/gen_ota_json.py" "$PUB_TMP/publish_ota_sf.sh"
+  SF_USER="${SF_USER:-serwelia}" \
+  SF_PROJECT="${SF_PROJECT:-yaap-ktm}" \
+  SF_KEY="/dev/shm/sf_key" \
+  OTA_OUT_DIR="$WORK_DIR/out/target/product/ktm/ota_meta" \
+    "$PUB_TMP/publish_ota_sf.sh" "$OTA_ZIP" --with-images
+  shred -u /dev/shm/sf_key 2>/dev/null || rm -f /dev/shm/sf_key
+fi
