@@ -30,21 +30,31 @@ Every rebuild must synchronize **all three upstreams** before launching cloud co
 
 ---
 
-## v2 Release Checklist (Ready to Build on Demand)
+## v2 Release (Built & Published — `YAAP-17-UNOFFICIAL-ktm-20261213.zip`)
 - [x] **Clean Private Signing Keys (`~/.android-certs/`)**: Custom non-AOSP Subject DN (`O=YAAP-KTM, CN=YAAP-KTM, emailAddress=release@yaap-ktm.local`) + `cloud_build_yaap.sh` pre-build Subject DN guard
 - [x] **Clean `BUILD_NUMBER`**: Export numeric UTC `BUILD_NUMBER` in `cloud_build_yaap.sh` (eliminates `eng.androi` in `ro.build.version.incremental`)
 - [x] **Remove `config_certifiedKeybox` Detector Fingerprint & Disable Stale Built-in PIF by Default**: Pre-build rename `config_certifiedKeybox` -> `config_oemKeyProvisioning` in 3 internal `frameworks/base` files via `cloud_build_yaap.sh` (no `frameworks_base` fork needed); keep `CertifiedPropsOverlay` in system (compatible with `keybox-sync` dynamic RRO) but default `enabled="false"` in `vendor_yaap/overlay/config-system_ext.xml` so expired built-in Canary props do not conflict with `PlayIntegrityFork`/`keybox-sync`
-- [x] **Kernel Dynamic SuSFS Debug**: Enabled `CONFIG_KSU_SUSFS_ENABLE_LOG=y` in `kernel_oneplus_sm8750` + `bakasu.config` (runtime logging auto-disabled by BakaSU manager after boot) + automated upstream sync workflow (`sync-upstream-bakasu.yml`)
+- [x] **Kernel Dynamic SuSFS Debug**: Enabled `CONFIG_KSU_SUSFS_ENABLE_LOG=y` & `CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER=y` in `kernel_oneplus_sm8750` (`ec1c13602`, BakaSU `ee6f4c6d`) + automated upstream sync workflow (`sync-upstream-bakasu.yml`)
 - [x] **Refresh Rate Settings Fix**: `config_show_smooth_display=true` in `device_oneplus_ktm` (default 120Hz, up to 165Hz)
 - [x] **Chinese Built-in Camera**: `packages_apps_FossifyCamera` (`1.5.0`) wired into `vendor_yaap` & `ktm.xml`
 - [x] **Online Virtual A/B OTA + SourceForge Auto-Publish**:
   - `OpenDelta` re-enabled in `vendor_yaap`
   - `OpenDeltaOverlayKtm` in `device_oneplus_ktm` (`support_ab_perf_mode=true`)
-  - `yaap-ktm/ota-info` metadata repo initialized
-  - `scripts/gen_ota_json.py` (verified `CrAU` payload offset) + `scripts/publish_ota_sf.sh` + `cloud_build_yaap.sh` auto-upload hook
+  - `yaap-ktm/ota-info` published (`ktm.json`, `offset=4914`, `datetime=1797166859`, `Changelog.txt`)
+  - `YAAP-17-UNOFFICIAL-ktm-20261213.zip` (3.1 GB, SHA-256 `fe3d96ea...`) + 4 fastboot images (`images/20261213/`) uploaded to SourceForge
 - [x] **Charging Display & Fast-Charge Lockout Fixes**:
   - Set `TARGET_CHARGE_RATE_MULTIPLIER := 1000` in `device_oneplus_sm8750-common/BoardConfigCommon.mk` (fixes lockscreen "Slow charging" / 0.1A readout caused by OPLUS mA `battery/current_now`)
-  - Extracted stock ColorOS 16 `odm/bin/hw/ufcsd` (`52 KB`, pure AOSP shared libs) into `device_oneplus_ktm/prebuilt/odm/bin/hw/` (`cc_prebuilt_binary`) — eliminates 200s post-boot `CPA_REQ_LOCK` slow-charge lockout, prevents >50m UFCS 33W charger downgrade, and enables full UFCS fast charging
-- [x] **Matching BakaSU Manager Mirror (GPL-3.0)**: `scripts/publish_bakasu_manager_sf.sh` integrated into `publish_ota_sf.sh --with-bakasu` & `cloud_build_yaap.sh` — auto-resolves the exact BakaSU commit from `kernel_oneplus_sm8750`, downloads unmodified `arm64-v8a-release.apk` from upstream CI, bundles GPL-3.0 `LICENSE` + `README.txt` + `SHA256SUMS.txt` + `bakasu_release_note.txt`, and uploads to SourceForge `ktm/bakasu-manager/`
-- [ ] **Cloud Build Best Practice**: Use a fast cold-pool 32-vCPU Spot instance (e.g., `i7i.8xlarge`, 5th-gen Xeon, ~40–55% faster & far lower Spot reclaim rate than `m5`/`r5`), stage `/dev/shm/android-certs` + `/dev/shm/sf_key`, publish directly to SourceForge, shred RAM keys, and terminate EC2 + delete EBS volume immediately after completion.
-- [ ] **Post-v2 Verification**: Clean-flash v2, verify Play Integrity **3 greens (`BASIC + DEVICE + STRONG`)**, Hang Seng Bank (`com.hangseng.rbmobile`), Smooth Display 120/165Hz, Fossify Camera Chinese UI, and OpenDelta OTA check.
+  - Extracted stock ColorOS 16 `odm/bin/hw/ufcsd` (`52 KB`, pure AOSP shared libs) into `device_oneplus_ktm/prebuilt/odm/bin/hw/` (`cc_prebuilt_binary`) — verified present in built `odm/bin/hw/ufcsd`
+- [x] **Matching BakaSU Manager Mirror (GPL-3.0)**: Uploaded unmodified `BakaSU_v4.2.0-rc3_35308-arm64-v8a-release_ee6f4c6d.apk` + `LICENSE` + `README.txt` + `SHA256SUMS.txt` to SourceForge `ktm/bakasu-manager/`
+- [x] **Cloud Build Completed & Cleaned Up**: Built on `i7i.8xlarge` (`ap-southeast-3c`, 32 vCPU / 247 GiB RAM + local NVMe) in ~1h28m, RAM keys shredded, EC2 & EBS deleted & audited clean
+- [ ] **Post-v2 Real-Device Verification**: Clean-flash v2, verify Play Integrity **3 greens (`BASIC + DEVICE + STRONG`)**, Hang Seng Bank (`com.hangseng.rbmobile`), Native Detector (0 `config_certifiedKeybox`), Smooth Display 120/165Hz, Fossify Camera Chinese UI, charging readout + `ufcsd` running, and OpenDelta OTA check
+
+---
+
+## v3 Planned Improvements (Locked In for Next Build)
+- [x] **Clean `UNOFFICIAL` Build Type**: Default `YAAP_BUILDTYPE=UNOFFICIAL` in `vendor_yaap` (`4c2fd0c`) & `cloud_build_yaap.sh` (both zip filename and `ro.yaap.version` in Settings will show `17-UNOFFICIAL-ktm-YYYYMMDD` cleanly, replacing `HOMEMADE`; upstream `generate_json_build_info.sh` skips `UNOFFICIAL`)
+- [ ] **64-vCPU AWS Spot Build Strategy (`ap-southeast-3` quota upgraded to 64 vCPU)**:
+  - **Fastest & cheapest**: `c7i.16xlarge` (64 vCPU / 128 GiB RAM, `~$0.33/hr`, `ap-southeast-3b/3c`, `$0.00` spread) or `m7i.16xlarge` (64 vCPU / 256 GiB RAM, `~$0.40/hr`) backed by a persistent 500 GB gp3 EBS volume (4000 IOPS / 500 MB/s) so any rare Spot interruption resumes incrementally without losing progress
+  - **Lowest reclaim risk (local NVMe)**: `i7i.12xlarge` (48 vCPU / 384 GiB RAM + local NVMe, `~$0.54/hr`)
+- [ ] **Mandatory Pre-v3 Sync**: Sync all 3 upstreams (`yaap/seventeen`, `LineageOS/lineage-24.0`, and `meanlint/oneplus-ace6-ktm-bakasu-kernel` via `sync-upstream-bakasu.yml`) before compiling
+- [ ] **Seamless v2 -> v3 OTA Test**: Verify OpenDelta downloads and streams v3 directly over v2 without wiping data

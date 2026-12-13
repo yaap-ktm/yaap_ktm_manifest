@@ -99,6 +99,7 @@ export CCACHE_EXEC=/usr/bin/ccache
 export CCACHE_DIR="$WORK_DIR/.ccache"
 ccache -M 50G || true
 export TARGET_BUILD_GAPPS=true
+export YAAP_BUILDTYPE="${YAAP_BUILDTYPE:-UNOFFICIAL}"
 export BUILD_NUMBER="${BUILD_NUMBER:-$(date -u +%Y%m%d%H%M)}"
 export KBUILD_BUILD_USER="build-user"
 export KBUILD_BUILD_HOST="build-host"
