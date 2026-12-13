@@ -108,7 +108,7 @@ if [ "$WITH_BAKASU" -eq 1 ]; then
 fi
 
 if [ "$WAIT_MIRROR" -eq 1 ]; then
-  DL_URL="https://sourceforge.net/projects/${SF_PROJECT}/files/${DEVICE}/${ZIP_NAME}/download"
+  DL_URL="https://downloads.sourceforge.net/project/${SF_PROJECT}/${DEVICE}/${ZIP_NAME}"
   echo "=== [3/3] Waiting for SourceForge mirror sync: $DL_URL ==="
   READY=0
   for i in $(seq 1 30); do

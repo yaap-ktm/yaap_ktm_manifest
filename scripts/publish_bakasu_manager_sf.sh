@@ -209,7 +209,7 @@ printf '%s  %s\n' "$APK_SHA256" "$APK_DEST_NAME" > "$STAGE_DIR/SHA256SUMS.txt"
 # Machine-readable summary for release notes / Changelog.txt
 cat > "$STAGE_DIR/bakasu_release_note.txt" <<EOF
 BakaSU Manager (matching kernel ${SHORT_KRN_BAKASU_SHA}):
-- Direct download (SourceForge mirror): https://sourceforge.net/projects/${SF_PROJECT}/files/${DEVICE}/bakasu-manager/${APK_DEST_NAME}/download
+- Direct download (SourceForge mirror): https://downloads.sourceforge.net/project/${SF_PROJECT}/${DEVICE}/bakasu-manager/${APK_DEST_NAME}
 - Upstream official CI run: ${RUN_URL}
 - Source code (GPL-3.0): https://github.com/${UPSTREAM_REPO}/tree/${MANAGER_SHA}
 - APK SHA-256: ${APK_SHA256}

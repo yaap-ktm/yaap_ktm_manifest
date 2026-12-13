@@ -92,7 +92,7 @@ def main() -> int:
     if len(digest) != 64:
         raise ValueError(f"Invalid SHA-256 digest: {digest}")
 
-    download_url = f"https://sourceforge.net/projects/{args.sf_project}/files/{args.device}/{filename}/download"
+    download_url = f"https://downloads.sourceforge.net/project/{args.sf_project}/{args.device}/{filename}"
     sha256_url = f"https://raw.githubusercontent.com/{args.ota_repo}/{args.ota_branch}/{args.device}/{filename}.sha256sum"
 
     ota_obj = {
