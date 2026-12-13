@@ -69,6 +69,16 @@ if [ -f "$WORK_DIR/prebuilts/misc/protobuf_vendorcompat/Android.bp" ]; then
 fi
 if [ -d "/dev/shm/android-certs" ] && [ -f "/dev/shm/android-certs/releasekey.pk8" ]; then
   echo "Staging release-keys from /dev/shm/android-certs -> vendor/yaap/signing/keys/"
+  for cert in /dev/shm/android-certs/platform.x509.pem /dev/shm/android-certs/releasekey.x509.pem; do
+    if [ -f "$cert" ]; then
+      SUBJ="$(openssl x509 -in "$cert" -noout -subject || true)"
+      echo "  $(basename "$cert"): $SUBJ"
+      if echo "$SUBJ" | grep -qiE 'android@android\.com|CN\s*=\s*Android(,|$)'; then
+        echo "ERROR: $cert uses AOSP default subject ($SUBJ) which breaks Play Integrity! Regenerate with custom DN." >&2
+        exit 1
+      fi
+    fi
+  done
   mkdir -p "$WORK_DIR/vendor/yaap/signing/keys"
   cp -a /dev/shm/android-certs/*.pk8 /dev/shm/android-certs/*.pem "$WORK_DIR/vendor/yaap/signing/keys/" 2>/dev/null || true
   chmod 600 "$WORK_DIR/vendor/yaap/signing/keys/"*.pk8
@@ -78,6 +88,7 @@ export CCACHE_EXEC=/usr/bin/ccache
 export CCACHE_DIR="$WORK_DIR/.ccache"
 ccache -M 50G || true
 export TARGET_BUILD_GAPPS=true
+export BUILD_NUMBER="${BUILD_NUMBER:-$(date -u +%Y%m%d%H%M)}"
 export KBUILD_BUILD_USER="build-user"
 export KBUILD_BUILD_HOST="build-host"
 
