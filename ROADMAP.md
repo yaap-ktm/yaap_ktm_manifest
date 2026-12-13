@@ -53,6 +53,8 @@ Every rebuild must synchronize **all three upstreams** before launching cloud co
 
 ## v3 Planned Improvements (Locked In for Next Build)
 - [x] **Clean `UNOFFICIAL` Build Type**: Default `YAAP_BUILDTYPE=UNOFFICIAL` in `vendor_yaap` (`4c2fd0c`) & `cloud_build_yaap.sh` (both zip filename and `ro.yaap.version` in Settings will show `17-UNOFFICIAL-ktm-YYYYMMDD` cleanly, replacing `HOMEMADE`; upstream `generate_json_build_info.sh` skips `UNOFFICIAL`)
+- [x] **Single OTA Assert Device (`OP6113L1`)**: Fixed `TARGET_OTA_ASSERT_DEVICE := OP6113L1` in `device_oneplus_ktm/BoardConfig.mk` (`4a6360e`) so AOSP/YAAP Recovery `adb sideload` passes device assertion natively
+- [x] **Smooth Display Default ON (165Hz)**: Set `config_defaultPeakRefreshRate=165` in `device_oneplus_ktm/overlay/OPlusFrameworksResTarget` (priority 350 > common 300) so YAAP Smooth Display defaults to ON (60–165 Hz adaptive) on first boot
 - [ ] **64-vCPU AWS Spot Build Strategy (`ap-southeast-3` quota upgraded to 64 vCPU)**:
   - **Fastest & cheapest**: `c7i.16xlarge` (64 vCPU / 128 GiB RAM, `~$0.33/hr`, `ap-southeast-3b/3c`, `$0.00` spread) or `m7i.16xlarge` (64 vCPU / 256 GiB RAM, `~$0.40/hr`) backed by a persistent 500 GB gp3 EBS volume (4000 IOPS / 500 MB/s) so any rare Spot interruption resumes incrementally without losing progress
   - **Lowest reclaim risk (local NVMe)**: `i7i.12xlarge` (48 vCPU / 384 GiB RAM + local NVMe, `~$0.54/hr`)
